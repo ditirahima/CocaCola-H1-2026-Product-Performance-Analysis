@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Coca-Cola H1 2026 Product Performance Dashboard</title>
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<style>
+  :root{
+    --coke-red:#e41e2b;
+    --deep-red:#260606;
+    --deep-red-2:#140303;
+    --black:#000000;
+    --slate:#1f1f1f;
+    --cream:#f6f2ea;
+    --warm:#f7e7c9;
+    --blush:#f2aaa5;
+    --white:#ffffff;
+    --line:#ded7ce;
+    --muted:#6b625a;
+  }
+  *{box-sizing:border-box}
+  body{
+    margin:0;
+    font-family:Inter, "Segoe UI", Arial, sans-serif;
+    color:var(--black);
+    background:
+      radial-gradient(circle at 42% 20%, rgba(247,231,201,.94) 0, rgba(247,231,201,.72) 24%, rgba(246,242,234,.95) 43%, transparent 60%),
+      radial-gradient(circle at 55% 70%, rgba(242,170,165,.75) 0, rgba(242,170,165,.38) 24%, transparent 48%),
+      var(--cream);
+  }
+  .shell{max-width:1440px;margin:0 auto;padding:28px 34px 40px}
+  .nav{
+    display:flex;align-items:center;justify-content:space-between;margin-bottom:54px;
+  }
+  .brand{
+    font-weight:900;letter-spacing:.01em;font-size:20px;display:flex;align-items:center;gap:8px;
+  }
+  .brand .script{font-family:Georgia,serif;font-style:italic;font-size:32px;letter-spacing:-.04em}
+  .navlinks{display:flex;gap:34px;font-weight:800;font-size:16px}
+  .locale{border:2px solid var(--line);border-radius:999px;padding:9px 16px;font-weight:800}
+  .hero{
+    display:grid;grid-template-columns:1.1fr .9fr;gap:42px;align-items:stretch;margin-bottom:34px;
+  }
+  h1{font-size:58px;line-height:1.06;margin:0 0 30px;letter-spacing:-.05em}
+  .byline{color:var(--muted);font-style:italic;font-size:14px}
+  .hero-card{
+    min-height:310px;background:linear-gradient(180deg,var(--deep-red),var(--deep-red-2));
+    border-radius:28px;color:var(--white);display:flex;flex-direction:column;justify-content:center;
+    padding:38px;box-shadow:0 22px 50px rgba(0,0,0,.18);
+  }
+  .eyebrow{font-size:13px;text-transform:uppercase;font-weight:900;letter-spacing:.08em;margin-bottom:24px}
+  .hero-card h2{font-size:38px;line-height:1.12;margin:0 0 26px;letter-spacing:-.04em;max-width:520px}
+  .hero-card p{color:#f4e8e8;line-height:1.55;max-width:620px;margin:0}
+  .grid{display:grid;gap:20px}
+  .kpis{grid-template-columns:repeat(5,minmax(0,1fr));margin-bottom:20px}
+  .card{
+    background:rgba(255,255,255,.88);border:1px solid var(--line);border-radius:20px;padding:18px;
+    box-shadow:0 10px 30px rgba(0,0,0,.06);
+  }
+  .kpi-label{color:var(--muted);font-size:13px;margin-bottom:10px;font-weight:700}
+  .kpi-value{font-size:24px;font-weight:900;color:var(--coke-red)}
+  .kpi-note{font-size:12px;color:var(--muted);margin-top:8px}
+  .main{grid-template-columns:1.1fr .9fr}
+  .two{grid-template-columns:1fr 1fr;margin-top:20px}
+  .section-title{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;gap:12px}
+  .section-title h3{margin:0;font-size:18px}
+  select{
+    border:1px solid var(--line);background:var(--white);border-radius:999px;padding:8px 12px;font-weight:800;color:var(--black);
+  }
+  canvas{width:100%!important;max-height:330px}
+  table{width:100%;border-collapse:collapse;font-size:13px}
+  th,td{padding:11px 10px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+  th{font-size:12px;text-transform:uppercase;letter-spacing:.04em;color:var(--slate);background:#eee7de}
+  td.num{text-align:right;font-variant-numeric:tabular-nums}
+  .highlight{background:#fce9e6;font-weight:800}
+  .insight-list{display:grid;gap:12px}
+  .insight{border-left:4px solid var(--coke-red);padding:4px 0 4px 12px;line-height:1.45}
+  .insight strong{display:block;margin-bottom:4px}
+  .insight span{color:var(--muted);font-size:13px}
+  .recommendation{display:grid;gap:12px}
+  .rec{background:#fff;border:1px solid var(--line);border-radius:16px;padding:14px}
+  .rec strong{display:block;color:var(--coke-red);margin-bottom:5px}
+  .rec span{color:var(--muted);font-size:13px;line-height:1.45}
+  .footer{margin-top:22px;color:var(--muted);font-size:12px;line-height:1.5}
+  @media(max-width:1100px){.hero,.main,.two{grid-template-columns:1fr}.kpis{grid-template-columns:repeat(2,1fr)}h1{font-size:44px}}
+  @media(max-width:720px){.shell{padding:20px}.nav{display:block}.navlinks{margin-top:16px;gap:14px;flex-wrap:wrap}.kpis{grid-template-columns:1fr}h1{font-size:36px}}
+</style>
+</head>
+<body>
+<div class="shell">
+  <div class="nav">
+    <div class="brand"><span>THE</span><span class="script">Coca-Cola</span><span>COMPANY</span></div>
+    <div class="locale">US</div>
+    <div class="navlinks"><span>Company</span><span>Brands</span><span>Investors</span></div>
+  </div>
+
+  <section class="hero">
+    <div>
+      <h1>H1 2026 Product<br>Performance Dashboard</h1>
+      <div class="byline">Prepared by Rahima Akter Diti | Product-level strategy review | Q1 actual + Q2 modeled run-rate</div>
+    </div>
+    <div class="hero-card">
+      <div class="eyebrow">Portfolio Focus</div>
+      <h2>Refresh occasions without losing health relevance</h2>
+      <p>Core Cola drives reach. Zero Sugar, Hydration, and Tea define the next loyalty curve for health-conscious and younger consumers.</p>
+    </div>
+  </section>
+
+  <section class="grid kpis">
+    <div class="card"><div class="kpi-label">H1 Net Revenue</div><div class="kpi-value">$25.25B</div><div class="kpi-note">Scale base</div></div>
+    <div class="card"><div class="kpi-label">Operating Margin</div><div class="kpi-value">34.7%</div><div class="kpi-note">Premium profitability</div></div>
+    <div class="card"><div class="kpi-label">Unit Case Growth</div><div class="kpi-value">3.0%</div><div class="kpi-note">Demand expansion</div></div>
+    <div class="card"><div class="kpi-label">Zero Sugar Growth</div><div class="kpi-value">13.0%</div><div class="kpi-note">Health-aligned engine</div></div>
+    <div class="card"><div class="kpi-label">Growth Categories</div><div class="kpi-value">5.0%</div><div class="kpi-note">Hydration and tea upside</div></div>
+  </section>
+
+  <section class="grid main">
+    <div class="card">
+      <div class="section-title">
+        <h3>Revenue by Product</h3>
+        <select id="metricSelect"><option value="revenue">Revenue</option><option value="sentiment">Sentiment</option><option value="adoption">Adoption Rate</option></select>
+      </div>
+      <canvas id="productChart"></canvas>
+    </div>
+    <div class="card">
+      <div class="section-title"><h3>Executive Readout</h3></div>
+      <div class="insight-list">
+        <div class="insight"><strong>Core scale remains powerful</strong><span>Coke, Sprite and Fanta still carry distribution, repeat occasions and brand memory.</span></div>
+        <div class="insight"><strong>Zero Sugar is the cleanest bridge</strong><span>It aligns with health trends without weakening cola identity.</span></div>
+        <div class="insight"><strong>Hydration and Tea are the next loyalty plays</strong><span>They fit daily consumption and wellness occasions better than coffee and plant-based today.</span></div>
+        <div class="insight"><strong>PepsiCo pressure is functional</strong><span>PepsiCo is stronger in sports hydration and snack-beverage bundling; Coca-Cola must sharpen feature variety.</span></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="grid two">
+    <div class="card">
+      <div class="section-title"><h3>Portfolio Performance Model</h3></div>
+      <table id="portfolioTable"></table>
+    </div>
+    <div class="card">
+      <div class="section-title"><h3>Recommendations</h3></div>
+      <div class="recommendation">
+        <div class="rec"><strong>1. Scale Zero Sugar + mini-can recruitment</strong><span>Improve health fit without abandoning core cola occasions.</span></div>
+        <div class="rec"><strong>2. Build a stronger functional hydration platform</strong><span>Defend against PepsiCo hydration strength and increase daily-use occasions.</span></div>
+        <div class="rec"><strong>3. Reposition coffee and plant-based around sharper jobs</strong><span>Move from availability to repeat-purchase reasons.</span></div>
+      </div>
+      <canvas id="mixChart" style="margin-top:18px"></canvas>
+    </div>
+  </section>
+
+  <div class="footer">
+    Source basis: Coca-Cola Q1 2026 official results plus modeled Q2 run-rate. Complete internal H1 product-level and branch-level data is not publicly disclosed, so product allocation is modeled for management-style analysis.
+  </div>
+</div>
+
+<script>
+const portfolio = [
+  {group:"Core Carbonated Drinks", product:"Coca-Cola Original", revenue:8080, mix:.32, penetration:.88, adoption:.72, growth:.02, sentiment:.82},
+  {group:"Core Carbonated Drinks", product:"Coca-Cola Zero Sugar", revenue:2146.25, mix:.085, penetration:.44, adoption:.38, growth:.13, sentiment:.88},
+  {group:"Core Carbonated Drinks", product:"Diet Coke / Coca-Cola Light", revenue:1212, mix:.048, penetration:.32, adoption:.26, growth:.06, sentiment:.74},
+  {group:"Core Carbonated Drinks", product:"Sprite", revenue:2449.25, mix:.097, penetration:.63, adoption:.49, growth:.03, sentiment:.80},
+  {group:"Core Carbonated Drinks", product:"Fanta", revenue:1717, mix:.068, penetration:.55, adoption:.42, growth:.03, sentiment:.76},
+  {group:"Growth Categories", product:"Hydration: Water + Sports", revenue:4040, mix:.16, penetration:.70, adoption:.48, growth:.05, sentiment:.78},
+  {group:"Growth Categories", product:"Coffee", revenue:959.5, mix:.038, penetration:.18, adoption:.14, growth:0, sentiment:.65},
+  {group:"Growth Categories", product:"Tea", revenue:1313, mix:.052, penetration:.40, adoption:.31, growth:.08, sentiment:.81},
+  {group:"Growth Categories", product:"Plant-based / VAD / Juice", revenue:1818, mix:.072, penetration:.28, adoption:.18, growth:-.01, sentiment:.61},
+  {group:"Other Portfolio", product:"Other brands / bottling mix", revenue:1515, mix:.06, penetration:.20, adoption:.15, growth:.01, sentiment:.58}
+];
+
+const money = n => "$" + new Intl.NumberFormat("en-US",{maximumFractionDigits:1}).format(n) + "M";
+const pct = n => (n*100).toFixed(1) + "%";
+
+Chart.defaults.color = "#1f1f1f";
+Chart.defaults.borderColor = "rgba(31,31,31,.12)";
+Chart.defaults.font.family = "Inter, Segoe UI, Arial, sans-serif";
+
+let productChart = new Chart(document.getElementById("productChart"), {
+  type:"bar",
+  data:{
+    labels:portfolio.map(d=>d.product),
+    datasets:[{label:"Revenue", data:portfolio.map(d=>d.revenue), backgroundColor:portfolio.map(d=>d.product.includes("Zero") ? "#e41e2b" : "#260606"), borderRadius:8}]
+  },
+  options:{
+    responsive:true,
+    plugins:{legend:{display:false}, tooltip:{callbacks:{label:ctx=>ctx.dataset.label + ": " + (ctx.dataset.label==="Revenue" ? money(ctx.raw) : pct(ctx.raw))}}},
+    scales:{y:{ticks:{callback:v=>"$"+new Intl.NumberFormat("en-US",{maximumFractionDigits:0}).format(v)+"M"}}, x:{ticks:{maxRotation:35,minRotation:0}}}
+  }
+});
+
+document.getElementById("metricSelect").addEventListener("change", e => {
+  const metric = e.target.value;
+  productChart.data.datasets[0].label = metric === "revenue" ? "Revenue" : metric === "sentiment" ? "Sentiment" : "Adoption Rate";
+  productChart.data.datasets[0].data = portfolio.map(d => metric === "revenue" ? d.revenue : metric === "sentiment" ? d.sentiment : d.adoption);
+  productChart.options.scales.y.ticks.callback = metric === "revenue" ? (v=>"$"+new Intl.NumberFormat("en-US",{maximumFractionDigits:0}).format(v)+"M") : (v=>pct(v));
+  productChart.update();
+});
+
+const core = portfolio.filter(d=>d.group==="Core Carbonated Drinks").reduce((a,b)=>a+b.revenue,0);
+const growth = portfolio.filter(d=>d.group==="Growth Categories").reduce((a,b)=>a+b.revenue,0);
+const other = portfolio.filter(d=>d.group==="Other Portfolio").reduce((a,b)=>a+b.revenue,0);
+
+new Chart(document.getElementById("mixChart"), {
+  type:"doughnut",
+  data:{labels:["Core Carbonated Drinks","Growth Categories","Other Portfolio"], datasets:[{data:[core,growth,other], backgroundColor:["#260606","#e41e2b","#ded7ce"], borderColor:"#ffffff", borderWidth:3}]},
+  options:{responsive:true, plugins:{legend:{position:"bottom"}, tooltip:{callbacks:{label:ctx=>ctx.label+": "+money(ctx.raw)}}}}
+});
+
+document.getElementById("portfolioTable").innerHTML = `
+<thead><tr><th>Product</th><th>Revenue</th><th>Penetration</th><th>Adoption</th><th>Sentiment</th></tr></thead>
+<tbody>
+${portfolio.map(d=>`<tr class="${d.product.includes("Zero") ? "highlight" : ""}">
+  <td>${d.product}</td><td class="num">${money(d.revenue)}</td><td class="num">${pct(d.penetration)}</td><td class="num">${pct(d.adoption)}</td><td class="num">${pct(d.sentiment)}</td>
+</tr>`).join("")}
+</tbody>`;
+</script>
+</body>
+</html>
